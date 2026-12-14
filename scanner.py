@@ -9,6 +9,11 @@
 """
 
 import cv2
+import numpy as np
+
+# 투시 변환 결과의 고정 크기 (가로, 세로). A4 비율 1:√2.
+# 원본 비율에 맞춰 크기를 정하는 것은 보너스 2(종횡비 자동 보정)라서 하지 않는다.
+OUTPUT_SIZE = (800, 1131)
 
 
 def load_image(path):
@@ -85,23 +90,47 @@ def draw_document(img, corners):
     if corners is None:
         return canvas
 
+    pts = np.round(corners).astype(np.int32)  # 정렬 후 좌표는 실수라 정수 픽셀로 바꾼다
     thickness = max(2, img.shape[1] // 200)  # 큰 사진을 줄여 보여도 선이 보이게
-    cv2.polylines(canvas, [corners.reshape(-1, 1, 2)], True, (0, 0, 255), thickness)
-    for x, y in corners:
+    cv2.polylines(canvas, [pts.reshape(-1, 1, 2)], True, (0, 0, 255), thickness)
+    for x, y in pts:
         cv2.circle(canvas, (int(x), int(y)), thickness * 3, (0, 0, 255), -1)
     return canvas
 
 
 def order_points(corners):
-    """꼭짓점 4개를 좌상-우상-우하-좌하 순서로 정렬한다."""
-    # 임시 구현: 입력 순서를 그대로 돌려준다.
-    return corners
+    """꼭짓점 4개를 좌상-우상-우하-좌하 순서의 (4, 2) float32 배열로 정렬한다.
+
+    라이브러리 정렬 함수 없이 기하학적 원리로 정한다(Subject 4장-5, 7장).
+    1. 네 점의 무게중심을 구한다.
+    2. 무게중심에서 각 점을 바라본 각도를 arctan2로 구해 작은 순서로 놓는다.
+       이미지 좌표는 y가 아래로 커지므로, 각도가 커지는 방향이 화면에서 시계 방향이다.
+       (왼쪽 -180° → 위 -90° → 오른쪽 0° → 아래 90°)
+    3. 시계 방향으로 놓인 네 점 중 x + y가 가장 작은 점(화면 왼쪽 위)이
+       맨 앞에 오도록 순서를 돌린다.
+
+    x + y만으로 네 역할을 모두 고르면, 45도 돌아간 문서에서 두 점의 합이
+    같아져 한 점이 두 번 뽑힐 수 있다. 각도로 먼저 순서를 정하면 네 점이
+    항상 한 번씩, 시계 방향으로 놓인다.
+    """
+    pts = np.asarray(corners, dtype=np.float32).reshape(4, 2)
+    center = pts.mean(axis=0)
+    angles = np.arctan2(pts[:, 1] - center[1], pts[:, 0] - center[0])
+    clockwise = pts[np.argsort(angles)]
+    start = np.argmin(clockwise.sum(axis=1))
+    return np.roll(clockwise, -start, axis=0)
 
 
-def warp(img, corners):
-    """정렬된 꼭짓점 4개 안쪽을 반듯한 직사각형으로 펴낸다."""
-    # 임시 구현: 입력을 그대로 돌려준다.
-    return img
+def warp(img, corners, size=OUTPUT_SIZE):
+    """정렬된 꼭짓점 4개 안쪽을 size (가로, 세로) 직사각형으로 펴낸다.
+
+    네 꼭짓점을 결과 이미지의 네 모서리에 대응시키는 3×3 투시 변환 행렬을
+    getPerspectiveTransform으로 구하고, warpPerspective로 모든 픽셀에 적용한다.
+    """
+    w, h = size
+    target = np.array([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], dtype=np.float32)
+    matrix = cv2.getPerspectiveTransform(corners, target)
+    return cv2.warpPerspective(img, matrix, (w, h))
 
 
 def binarize(warped):
