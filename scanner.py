@@ -133,10 +133,17 @@ def warp(img, corners, size=OUTPUT_SIZE):
     return cv2.warpPerspective(img, matrix, (w, h))
 
 
-def binarize(warped):
-    """펴낸 문서를 스캔본처럼 흑백으로 정리한다."""
-    # 임시 구현: 입력을 그대로 돌려준다.
-    return warped
+def binarize(warped, block_size=21, c=10):
+    """펴낸 문서를 적응형 이진화로 흑백(0 또는 255) 스캔본으로 만든다.
+
+    이미지 전체에 문턱값 하나를 쓰면 그림자 진 부분이 통째로 검게 된다.
+    적응형 이진화는 픽셀마다 주변 block_size × block_size 영역의
+    가우시안 가중 평균에서 c를 뺀 값을 문턱값으로 쓴다.
+    주변보다 c 이상 어두운 픽셀(글씨)만 검게, 나머지는 희게 남는다.
+    """
+    gray = cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY)
+    return cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                 cv2.THRESH_BINARY, block_size, c)
 
 
 def scan(img, ksize, low, high):
