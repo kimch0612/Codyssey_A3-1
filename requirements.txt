@@ -1,0 +1,6 @@
+# 필수 (Subject 7장 허용 라이브러리)
+opencv-python==5.1.0.95
+numpy==2.5.5
+
+# 시각화 (Subject 7장 선택 허용: EDA 히스토그램)
+matplotlib==3.11.2

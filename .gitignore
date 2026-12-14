@@ -1,0 +1,12 @@
+Subject.txt
+Evaluate.txt
+.env
+
+.claude/
+.DS_Store
+
+.venv/
+__pycache__/
+
+# 표준 테스트셋 원본(48MB)은 README의 다운로드 안내로 대신한다
+data/images/
