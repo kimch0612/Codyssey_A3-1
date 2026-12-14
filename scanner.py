@@ -9,7 +9,6 @@
 """
 
 import cv2
-import numpy as np
 
 
 def load_image(path):
@@ -25,15 +24,30 @@ def load_image(path):
 
 
 def preprocess(img, ksize):
-    """원본을 Grayscale로 바꾸고 커널 크기 ksize로 블러를 적용한다."""
-    # 임시 구현: 입력을 그대로 돌려준다.
-    return img
+    """원본 BGR (H, W, 3)을 Grayscale로 바꾸고 가우시안 블러를 적용한다.
+
+    반환은 (H, W) uint8. 문서 경계는 색이 아니라 밝기 차이로 찾으므로
+    채널 3개를 밝기 1개로 합친 뒤, 잔무늬가 엣지로 잡히지 않게 흐린다.
+
+    GaussianBlur는 커널 크기가 홀수여야 해서(가운데 칸이 필요) 짝수가
+    들어오면 1을 더한다. 그래서 8과 9는 같은 결과가 된다.
+    sigma=0이면 OpenCV가 커널 크기에 맞춰 퍼짐 정도를 정한다.
+    """
+    if ksize % 2 == 0:
+        ksize += 1
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    return cv2.GaussianBlur(gray, (ksize, ksize), 0)
 
 
 def detect_edges(gray, low, high):
-    """블러 이미지에서 임계값 low, high로 엣지를 검출한다."""
-    # 임시 구현: 원본과 같은 크기의 검은 이미지를 돌려준다.
-    return np.zeros(gray.shape[:2], dtype=np.uint8)
+    """블러된 Grayscale (H, W)에서 Canny로 엣지를 검출한다.
+
+    반환은 (H, W) uint8이고 값은 0(엣지 아님) 또는 255(엣지).
+    밝기 변화량이 high 이상이면 엣지, low 미만이면 버리고,
+    그 사이는 확실한 엣지와 이어진 경우만 남긴다.
+    low > high로 들어와도 OpenCV가 두 값을 바꿔 쓴다.
+    """
+    return cv2.Canny(gray, low, high)
 
 
 def find_document(edges):
