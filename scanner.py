@@ -50,19 +50,46 @@ def detect_edges(gray, low, high):
     return cv2.Canny(gray, low, high)
 
 
-def find_document(edges):
-    """엣지 이미지에서 문서의 꼭짓점 4개를 (4, 2) 배열로 찾는다.
+def find_document(edges, min_area_ratio=0.1, epsilon_ratio=0.02):
+    """엣지 이미지에서 문서의 꼭짓점 4개를 (4, 2) int 배열로 찾는다.
 
-    찾지 못하면 None을 돌려준다.
+    1. 엣지에서 닫힌 윤곽선을 모두 찾는다.
+    2. 면적이 이미지의 min_area_ratio(기본 10%)보다 작은 것은 노이즈로 버린다.
+    3. 남은 것을 면적이 큰 순서로 보며, approxPolyDP로 단순화했을 때
+       꼭짓점이 4개가 되는 첫 윤곽선을 문서로 본다.
+       단순화 허용 오차는 윤곽선 둘레의 epsilon_ratio(기본 2%)다.
+
+    조건을 만족하는 윤곽선이 없으면 None을 돌려준다.
+    꼭짓점 순서는 approxPolyDP가 준 그대로이고, 정렬은 order_points가 한다.
     """
-    # 임시 구현: 항상 미검출로 처리한다.
+    contours, _ = cv2.findContours(edges, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    min_area = edges.shape[0] * edges.shape[1] * min_area_ratio
+
+    candidates = [c for c in contours if cv2.contourArea(c) >= min_area]
+    candidates.sort(key=cv2.contourArea, reverse=True)
+
+    for contour in candidates:
+        epsilon = epsilon_ratio * cv2.arcLength(contour, True)
+        approx = cv2.approxPolyDP(contour, epsilon, True)
+        if len(approx) == 4:
+            return approx.reshape(4, 2)
     return None
 
 
 def draw_document(img, corners):
-    """원본 복사본 위에 검출된 꼭짓점 4개를 잇는 사각형을 그린다."""
-    # 임시 구현: 원본 복사본만 돌려준다.
-    return img.copy()
+    """원본 복사본 위에 검출된 사각형을 빨간 선으로 그린다.
+
+    corners가 None이면(미검출) 원본 복사본만 돌려준다.
+    """
+    canvas = img.copy()
+    if corners is None:
+        return canvas
+
+    thickness = max(2, img.shape[1] // 200)  # 큰 사진을 줄여 보여도 선이 보이게
+    cv2.polylines(canvas, [corners.reshape(-1, 1, 2)], True, (0, 0, 255), thickness)
+    for x, y in corners:
+        cv2.circle(canvas, (int(x), int(y)), thickness * 3, (0, 0, 255), -1)
+    return canvas
 
 
 def order_points(corners):
