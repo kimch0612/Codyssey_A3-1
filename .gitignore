@@ -10,3 +10,6 @@ __pycache__/
 
 # 표준 테스트셋 원본(48MB)은 README의 다운로드 안내로 대신한다
 data/images/
+
+# 앱에서 s 키로 저장한 개별 스캔 결과
+outputs/scans/
