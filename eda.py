@@ -87,7 +87,7 @@ def save_stats(rows, grays):
         stats.append(stat)
 
     with open(os.path.join(OUT_DIR, "brightness_stats.csv"), "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(stats[0]))
+        writer = csv.DictWriter(f, fieldnames=list(stats[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(stats)
     return stats
