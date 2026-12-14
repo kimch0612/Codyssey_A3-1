@@ -1,0 +1,21 @@
+file,case,group,lighting,angle,background,detected,success,max_error_px,tolerance_px,reason
+01.png,hard,그림자,그림자 강,약간 기울어짐,단순,False,False,,54.3,문서가 프레임 밖
+02.png,hard,구겨짐,균일,약간 기울어짐,복잡,False,False,,54.3,문서가 프레임 밖
+03.png,hard,복잡한 배경,균일,약간 기울어짐,복잡,False,False,,54.3,문서가 프레임 밖
+04.png,hard,구겨짐,균일,정면,복잡,True,False,,54.3,문서가 프레임 밖
+05.png,easy,단순 배경 + 정면,균일,정면,단순,True,True,2.0,54.3,성공
+06.png,hard,복잡한 배경,균일,정면,복잡,False,False,,54.3,미검출
+07.png,hard,그림자,그림자 강,약간 기울어짐,복잡,False,False,,54.3,미검출
+08.png,hard,기울어짐,균일,크게 기울어짐,단순,False,False,,54.3,미검출
+09.png,hard,기울어짐,균일,크게 기울어짐,단순,False,False,,54.3,문서가 프레임 밖
+10.png,hard,부분 가림,균일,약간 기울어짐,복잡,False,False,,54.3,문서가 프레임 밖
+11.png,easy,단순 배경 + 정면,균일,정면,단순,True,True,2.2,54.3,성공
+12.png,easy,단순 배경 + 정면,균일,정면,단순,True,True,2.2,54.3,성공
+13.png,hard,그림자,그림자 강,크게 기울어짐,단순,False,False,,54.3,문서가 프레임 밖
+14.png,hard,기울어짐,균일,크게 기울어짐,단순,False,False,,57.6,미검출
+15.png,hard,복잡한 배경,균일,약간 기울어짐,복잡,False,False,,54.3,미검출
+16.png,hard,기울어짐,그림자 약,크게 기울어짐,단순,False,False,,54.3,문서가 프레임 밖
+17.png,easy,단순 배경 + 정면,균일,정면,없음,False,False,,54.8,미검출
+18.png,hard,그림자,그림자 강,정면,단순,False,False,,54.3,미검출
+19.png,easy,단순 배경 + 정면,균일,정면,단순,True,True,2.0,54.8,성공
+20.png,hard,다중 문서,혼합,혼합,복잡,False,False,,55.4,여러 문서

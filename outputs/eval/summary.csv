@@ -1,0 +1,22 @@
+axis,value,tests,success,fail,rate_pct
+case,hard,15,0,15,0
+case,easy,5,4,1,80
+group,그림자,4,0,4,0
+group,구겨짐,2,0,2,0
+group,복잡한 배경,3,0,3,0
+group,단순 배경 + 정면,5,4,1,80
+group,기울어짐,4,0,4,0
+group,부분 가림,1,0,1,0
+group,다중 문서,1,0,1,0
+lighting,그림자 강,4,0,4,0
+lighting,균일,14,4,10,29
+lighting,그림자 약,1,0,1,0
+lighting,혼합,1,0,1,0
+angle,약간 기울어짐,6,0,6,0
+angle,정면,8,4,4,50
+angle,크게 기울어짐,5,0,5,0
+angle,혼합,1,0,1,0
+background,단순,11,4,7,36
+background,복잡,8,0,8,0
+background,없음,1,0,1,0
+total,전체,20,4,16,20
